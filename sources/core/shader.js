@@ -70,8 +70,10 @@ class Shader {
 
         'precision highp float;' +
 
-        'uniform vec2 uniformFrameMaximum;' +
-        'uniform vec2 uniformFrameMinimum;' +
+        'uniform vec2 uniformFrameMaskMaximum;' +
+        'uniform vec2 uniformFrameMaskMinimum;' +
+        'uniform vec2 uniformFrameSpriteMaximum;' +
+        'uniform vec2 uniformFrameSpriteMinimum;' +
         'uniform sampler2D uniformTextureMask;' +
         'uniform sampler2D uniformTextureSprite;' +
 
@@ -80,10 +82,11 @@ class Shader {
 
         'void main() {' +
 
-            'vec2 uvmappingSprite = uniformFrameMinimum + fract(varyingUvmappingSprite) * (uniformFrameMaximum - uniformFrameMinimum);' +
+            'vec2 uvmappingMask = uniformFrameMaskMinimum + fract(varyingUvmappingMask) * (uniformFrameMaskMaximum - uniformFrameMaskMinimum);' +
+            'vec2 uvmappingSprite = uniformFrameSpriteMinimum + fract(varyingUvmappingSprite) * (uniformFrameSpriteMaximum - uniformFrameSpriteMinimum);' +
 
+            'vec3 mask = texture2D(uniformTextureMask, uvmappingMask).rgb;' +
             'vec4 sprite = texture2D(uniformTextureSprite, uvmappingSprite);' +
-            'vec3 mask = texture2D(uniformTextureMask, varyingUvmappingMask).rgb;' +
 
             'float strength = (mask.r + mask.g + mask.b) / 3.0;' +
             'float opacity = 1.0 - strength;' +
@@ -138,22 +141,40 @@ class Shader {
     static UNIFORM_ASPECT = 'uniformAspect';
 
     /**
-     * Stores the 'uniformFrameMaximum' uniform name.
-     * @type {'uniformFrameMaximum'}
+     * Stores the 'uniformFrameMaskMaximum' uniform name.
+     * @type {'uniformFrameMaskMaximum'}
      * @public
      * @readonly
      * @static
      */
-    static UNIFORM_FRAME_MAXIMUM = 'uniformFrameMaximum';
+    static UNIFORM_FRAME_MASK_MAXIMUM = 'uniformFrameMaskMaximum';
 
     /**
-     * Stores the 'uniformFrameMinimum' uniform name.
-     * @type {'uniformFrameMinimum'}
+     * Stores the 'uniformFrameMaskMinimum' uniform name.
+     * @type {'uniformFrameMaskMinimum'}
      * @public
      * @readonly
      * @static
      */
-    static UNIFORM_FRAME_MINIMUM = 'uniformFrameMinimum';
+    static UNIFORM_FRAME_MASK_MINIMUM = 'uniformFrameMaskMinimum';
+
+    /**
+     * Stores the 'uniformFrameSpriteMaximum' uniform name.
+     * @type {'uniformFrameSpriteMaximum'}
+     * @public
+     * @readonly
+     * @static
+     */
+    static UNIFORM_FRAME_SPRITE_MAXIMUM = 'uniformFrameSpriteMaximum';
+
+    /**
+     * Stores the 'uniformFrameSpriteMinimum' uniform name.
+     * @type {'uniformFrameSpriteMinimum'}
+     * @public
+     * @readonly
+     * @static
+     */
+    static UNIFORM_FRAME_SPRITE_MINIMUM = 'uniformFrameSpriteMinimum';
 
     /**
      * Stores the 'uniformSizeMask' uniform name.
@@ -228,8 +249,10 @@ class Shader {
     static uniforms = new Map([
 
         [Shader.UNIFORM_ASPECT, SHADER_PARAMETER_TYPES.VECTOR_2],
-        [Shader.UNIFORM_FRAME_MAXIMUM, SHADER_PARAMETER_TYPES.VECTOR_2],
-        [Shader.UNIFORM_FRAME_MINIMUM, SHADER_PARAMETER_TYPES.VECTOR_2],
+        [Shader.UNIFORM_FRAME_MASK_MAXIMUM, SHADER_PARAMETER_TYPES.VECTOR_2],
+        [Shader.UNIFORM_FRAME_MASK_MINIMUM, SHADER_PARAMETER_TYPES.VECTOR_2],
+        [Shader.UNIFORM_FRAME_SPRITE_MAXIMUM, SHADER_PARAMETER_TYPES.VECTOR_2],
+        [Shader.UNIFORM_FRAME_SPRITE_MINIMUM, SHADER_PARAMETER_TYPES.VECTOR_2],
         [Shader.UNIFORM_SIZE_MASK, SHADER_PARAMETER_TYPES.VECTOR_2],
         [Shader.UNIFORM_SIZE_SPRITE, SHADER_PARAMETER_TYPES.VECTOR_2],
         [Shader.UNIFORM_TEXTURE_MASK, SHADER_PARAMETER_TYPES.SAMPLER_2D],

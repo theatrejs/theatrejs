@@ -977,8 +977,11 @@ class SystemRender extends System {
             this.$context.bindTexture(this.$context.TEXTURE_2D, textureMask);
             this.$sendUniform(Shader, Shader.UNIFORM_TEXTURE_MASK, SystemRender.UNIT_TEXTURE_2);
 
-            this.$sendUniform(Shader, Shader.UNIFORM_FRAME_MINIMUM, [$actor.sprite.frameSource.minimum.x, $actor.sprite.frameSource.minimum.y]);
-            this.$sendUniform(Shader, Shader.UNIFORM_FRAME_MAXIMUM, [$actor.sprite.frameSource.maximum.x, $actor.sprite.frameSource.maximum.y]);
+            this.$sendUniform(Shader, Shader.UNIFORM_FRAME_SPRITE_MINIMUM, [$actor.sprite.frameSource.minimum.x, $actor.sprite.frameSource.minimum.y]);
+            this.$sendUniform(Shader, Shader.UNIFORM_FRAME_MASK_MINIMUM, [mask.sprite.frameSource.minimum.x, mask.sprite.frameSource.minimum.y]);
+
+            this.$sendUniform(Shader, Shader.UNIFORM_FRAME_SPRITE_MAXIMUM, [$actor.sprite.frameSource.maximum.x, $actor.sprite.frameSource.maximum.y]);
+            this.$sendUniform(Shader, Shader.UNIFORM_FRAME_MASK_MAXIMUM, [mask.sprite.frameSource.maximum.x, mask.sprite.frameSource.maximum.y]);
 
             this.$sendUniform(Shader, Shader.UNIFORM_SIZE_SPRITE, [$actor.sprite.sizeTarget.x * $actor.tiling.x, $actor.sprite.sizeTarget.y * $actor.tiling.y]);
             this.$sendUniform(Shader, Shader.UNIFORM_SIZE_MASK, [mask.sprite.sizeTarget.x, mask.sprite.sizeTarget.y]);
