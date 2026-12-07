@@ -41,6 +41,7 @@ const configuration = {
                     'gyroscopedown',
                     'gyroscopeup',
                     'highp',
+                    'lerp',
                     'midiinputanalog',
                     'midiinputdown',
                     'midiinputup',
