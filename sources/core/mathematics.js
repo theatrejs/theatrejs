@@ -48,6 +48,20 @@ function hypotenuse($ab, $ac) {
 }
 
 /**
+ * Interpolates the given value between the two given bounds.
+ * @param {number} $x The value to interpolate (in [0, 1] range).
+ * @param {number} $minimum The minimum bound.
+ * @param {number} $maximum The maximum bound.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function lerp($x, $minimum, $maximum) {
+
+    return (1 - $x) * $minimum + $x * $maximum;
+}
+
+/**
  * Normalizes the given value within the given range.
  * @param {number} $x The value to normalize.
  * @param {number} $minimum The minimum value of the range.
@@ -73,5 +87,6 @@ export {
 
     clamp,
     hypotenuse,
+    lerp,
     normalize
 };
