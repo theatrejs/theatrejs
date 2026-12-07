@@ -1,15 +1,20 @@
 /**
- * @module MATHEMATICS
- */
-
-/**
- * The value to convert an angle from degrees to radians.
+ * The value of pi (rounded to the millionth).
  * @type {number}
  * @constant
  *
  * @memberof module:MATHEMATICS
  */
-const RADIANS = Math.PI / 180;
+const PI = 3.141593;
+
+/**
+ * The value to convert an angle from degrees to radians (rounded to the millionth).
+ * @type {number}
+ * @constant
+ *
+ * @memberof module:MATHEMATICS
+ */
+const RADIANS = 0.017453;
 
 /**
  * The value of square root of 2 (rounded to the millionth).
@@ -82,6 +87,7 @@ function normalize($x, $minimum, $maximum) {
 
 export {
 
+    PI,
     RADIANS,
     SQRT_2,
 
