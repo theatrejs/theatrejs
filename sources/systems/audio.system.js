@@ -1,4 +1,20 @@
-import {CURVES, Curve, MATHEMATICS, Sound, Stage, System, UTILS, Vector2} from '../index.js';
+import {AUDIO_FILTER_TYPES, CURVES, Curve, MATHEMATICS, Sound, Stage, System, UTILS, Vector2} from '../index.js';
+
+/**
+ * The minimum cutoff frequency (in Hz) when the sound is at its furthest audible distance.
+ * @type {number}
+ * @constant
+ * @private
+ */
+const $MIN_FREQUENCY = 0;
+
+/**
+ * The maximum cutoff frequency (in Hz) when the sound is closest.
+ * @type {number}
+ * @constant
+ * @private
+ */
+const $MAX_FREQUENCY = 22050;
 
 /**
  * The threshold of the attenuation value change before taking it into account.
@@ -7,6 +23,14 @@ import {CURVES, Curve, MATHEMATICS, Sound, Stage, System, UTILS, Vector2} from '
  * @private
  */
 const $THRESHOLD_ATTENUATION = 1 / 100;
+
+/**
+ * The threshold of the cutoff frequency value change before taking it into account.
+ * @type {number}
+ * @constant
+ * @private
+ */
+const $THRESHOLD_CUTOFF = 1 / 100;
 
 /**
  * The threshold of the panning value change before taking it into account.
@@ -29,6 +53,7 @@ class SystemAudio extends System {
      * @typedef {object} TypeDataAudio An audio data.
      * @property {GainNode} $attenuation The attenuation gain node.
      * @property {AudioBufferSourceNode} $audio The audio buffer source node.
+     * @property {BiquadFilterNode} $filter The cutoff filter node.
      * @property {StereoPannerNode} $panning The stereo panning node.
      * @property {number} $startTime The start time of the audio in the audio context timeline.
      * @property {GainNode} $volume The volume gain node.
@@ -135,20 +160,37 @@ class SystemAudio extends System {
      */
     $getAttenuation($audio, $pointOfView, $radius) {
 
-        return MATHEMATICS.clamp(1 - Vector2.distanceEuclidean($pointOfView, $audio) / $radius);
+        const distance = MATHEMATICS.clamp(Vector2.distanceEuclidean($pointOfView, $audio) / $radius);
+
+        return CURVES.invert(CURVES.easeIn(2))(distance);
+    }
+
+    /**
+     * Gets the cutoff value of the sound from its distance from the given point of view.
+     * @param {Vector2} $audio The position of the audio source.
+     * @param {Vector2} $pointOfView The position of the point of view.
+     * @param {number} $radius The radius within which the sound is audible.
+     * @returns {number}
+     * @private
+     */
+    $getCutoff($audio, $pointOfView, $radius) {
+
+        const distance = MATHEMATICS.clamp(Vector2.distanceEuclidean($pointOfView, $audio) / $radius);
+
+        return CURVES.invert(CURVES.easeIn(4))(distance);
     }
 
     /**
      * Gets the panning value of the sound from its position from the given point of view.
      * @param {Vector2} $audio The position of the audio source.
      * @param {Vector2} $pointOfView The position of the point of view.
-     * @param {number} $framing The framing width (rendering resolution width).
+     * @param {number} $screen The screen width.
      * @returns {number}
      * @private
      */
-    $getPanning($audio, $pointOfView, $framing) {
+    $getPanning($audio, $pointOfView, $screen) {
 
-        return MATHEMATICS.clamp(($audio.x - $pointOfView.x) / $framing, -1, 1);
+        return MATHEMATICS.clamp(($audio.x - $pointOfView.x) / ($screen / 2), -1, 1);
     }
 
     /**
@@ -199,7 +241,7 @@ class SystemAudio extends System {
      */
     $terminateSound($sound) {
 
-        const {$attenuation, $audio, $panning, $startTime, $volume} = this.$mappingSoundsPlaying.get($sound);
+        const {$attenuation, $audio, $filter, $panning, $startTime, $volume} = this.$mappingSoundsPlaying.get($sound);
 
         if ($sound.loop === false
         && this.$context.currentTime > $startTime + Math.max(0, $audio.buffer.duration - ($sound.durationFadeOut / 1000))) {
@@ -224,6 +266,7 @@ class SystemAudio extends System {
             $volume.disconnect();
             $attenuation.disconnect();
             $panning.disconnect();
+            $filter.disconnect();
             $audio.disconnect();
         };
     }
@@ -346,7 +389,7 @@ class SystemAudio extends System {
 
                     UTILS.extract($sound, previous);
 
-                    const {$attenuation, $panning} = this.$mappingSoundsPlaying.get($sound);
+                    const {$attenuation, $filter, $panning} = this.$mappingSoundsPlaying.get($sound);
 
                     const positionAudio = $actor.translation;
                     const positionPointOfView = $stage.pointOfView.translation;
@@ -354,7 +397,7 @@ class SystemAudio extends System {
                     if ($sound.stereo === true) {
 
                         const panningSource = $panning.pan.value;
-                        const panningTarget = this.$getPanning(positionAudio, positionPointOfView, $stage.engine.getBoundariesFromFraming().halfSize.x);
+                        const panningTarget = this.$getPanning(positionAudio, positionPointOfView, $stage.engine.getBoundariesFromScreen().size.x);
                         const deltaPanning = panningTarget - panningSource;
 
                         if (Math.abs(deltaPanning) >= $THRESHOLD_PANNING) {
@@ -381,6 +424,21 @@ class SystemAudio extends System {
                             $attenuation.gain.setValueCurveAtTime(
 
                                 this.$createValuesCurveTransition(attenuationSource, attenuationTarget),
+                                this.$context.currentTime,
+                                $timetick / 1000
+                            );
+                        }
+
+                        const filterSource = $filter.frequency.value;
+                        const filterTarget = MATHEMATICS.lerp(this.$getCutoff(positionAudio, positionPointOfView, $sound.radius), $MIN_FREQUENCY, $MAX_FREQUENCY);
+                        const deltaFilter = (filterTarget - filterSource) / ($MAX_FREQUENCY - $MIN_FREQUENCY);
+
+                        if (Math.abs(deltaFilter) >= $THRESHOLD_CUTOFF) {
+
+                            $filter.frequency.cancelScheduledValues(this.$context.currentTime);
+                            $filter.frequency.setValueCurveAtTime(
+
+                                this.$createValuesCurveTransition(filterSource, filterTarget),
                                 this.$context.currentTime,
                                 $timetick / 1000
                             );
@@ -412,15 +470,20 @@ class SystemAudio extends System {
 
                 if ($sound.stereo === true) {
 
-                    panning.pan.value = this.$getPanning($actor.translation, $stage.pointOfView.translation, $stage.engine.getBoundariesFromFraming().halfSize.x);
+                    panning.pan.value = this.$getPanning($actor.translation, $stage.pointOfView.translation, $stage.engine.getBoundariesFromScreen().size.x);
                 }
 
                 const attenuation = this.$context.createGain();
                 attenuation.gain.value = 1;
 
+                const filter = this.$context.createBiquadFilter();
+                filter.type = AUDIO_FILTER_TYPES.LOW_PASS;
+                filter.frequency.value = $MAX_FREQUENCY;
+
                 if ($sound.radius < Number.POSITIVE_INFINITY) {
 
                     attenuation.gain.value = this.$getAttenuation($actor.translation, $stage.pointOfView.translation, $sound.radius);
+                    filter.frequency.value = MATHEMATICS.lerp(this.$getCutoff($actor.translation, $stage.pointOfView.translation, $sound.radius), $MIN_FREQUENCY, $MAX_FREQUENCY);
                 }
 
                 const volume = this.$context.createGain();
@@ -428,7 +491,8 @@ class SystemAudio extends System {
 
                 audio.connect(panning);
                 panning.connect(attenuation);
-                attenuation.connect(volume);
+                attenuation.connect(filter);
+                filter.connect(volume);
                 volume.connect(this.$context.destination);
 
                 const timestamp = performance.now();
@@ -443,6 +507,7 @@ class SystemAudio extends System {
 
                     $attenuation: attenuation,
                     $audio: audio,
+                    $filter: filter,
                     $panning: panning,
                     $startTime: this.$context.currentTime,
                     $volume: volume
@@ -467,6 +532,7 @@ class SystemAudio extends System {
                     volume.disconnect();
                     attenuation.disconnect();
                     panning.disconnect();
+                    filter.disconnect();
                     audio.disconnect();
 
                     this.$mappingSoundsPlaying.delete($sound);

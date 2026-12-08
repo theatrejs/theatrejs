@@ -1,3 +1,4 @@
+export * as AUDIO_FILTER_TYPES from './constants/audio-filter-types.js';
 export * as COLLIDER_TYPES from './constants/collider-types.js';
 export * as CONTENT_TYPES from './constants/content-types.js';
 export * as CONTEXT_TYPES from './constants/context-types.js';
