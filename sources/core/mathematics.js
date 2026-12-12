@@ -85,6 +85,82 @@ function normalize($x, $minimum, $maximum) {
     return ($x - $minimum) / ($maximum - $minimum);
 }
 
+/**
+ * Gets the rectified linear unit (ReLU) value of the given value.
+ * @param {number} $x The value to transform.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function rectifiedLinearUnit($x) {
+
+    return $x > 0 ? $x : 0;
+}
+
+/**
+ * Gets the derivative of the rectified linear unit (ReLU) at the given value.
+ * @param {number} $x The value to derive.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function rectifiedLinearUnitPrime($x) {
+
+    return $x > 0 ? 1 : 0;
+}
+
+/**
+ * Gets the sigmoid value of the given value.
+ * @param {number} $x The value to transform.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function sigmoid($x) {
+
+    return 1 / (1 + Math.exp(- $x));
+}
+
+/**
+ * Gets the derivative of the sigmoid at the given value.
+ * @param {number} $x The value to derive.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function sigmoidPrime($x) {
+
+    const value = sigmoid($x);
+
+    return value * (1 - value);
+}
+
+/**
+ * Gets the hyperbolic tangent (tanh) value of the given value.
+ * @param {number} $x The value to transform.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function tangentHyperbolic($x) {
+
+    return (Math.exp($x) - Math.exp(- $x)) / (Math.exp($x) + Math.exp(- $x));
+}
+
+/**
+ * Gets the derivative of the hyperbolic tangent (tanh) at the given value.
+ * @param {number} $x The value to derive.
+ * @returns {number}
+ *
+ * @memberof module:MATHEMATICS
+ */
+function tangentHyperbolicPrime($x) {
+
+    const value = tangentHyperbolic($x);
+
+    return 1 - (value ** 2);
+}
+
 export {
 
     PI,
@@ -94,5 +170,11 @@ export {
     clamp,
     hypotenuse,
     lerp,
-    normalize
+    normalize,
+    rectifiedLinearUnit,
+    rectifiedLinearUnitPrime,
+    sigmoid,
+    sigmoidPrime,
+    tangentHyperbolic,
+    tangentHyperbolicPrime
 };

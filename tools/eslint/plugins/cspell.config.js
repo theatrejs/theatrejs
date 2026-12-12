@@ -23,6 +23,7 @@ const configuration = {
 
                     'aabb',
                     'azerty',
+                    'backpropagation',
                     'deadzone',
                     'debouncer',
                     'eventbus',
@@ -40,6 +41,7 @@ const configuration = {
                     'gyroscopeanalog',
                     'gyroscopedown',
                     'gyroscopeup',
+                    'hadamard',
                     'highp',
                     'lerp',
                     'midiinputanalog',

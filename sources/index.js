@@ -8,6 +8,7 @@ export * as INPUT_CODES from './constants/input-codes.js';
 export * as MEDIA_TYPES from './constants/media-types.js';
 export * as MIDI_STATUSES from './constants/midi-statuses.js';
 export * as SHADER_PARAMETER_TYPES from './constants/shader-parameter-types.js';
+export * as NEURAL_NETWORK_ACTIVATION_TYPES from './constants/neural-network-activation-types.js';
 
 export {Preloadable} from './core/preloadable.js';
 
@@ -33,6 +34,7 @@ export {Loop} from './core/loop.js';
 export {Mask} from './core/mask.js';
 export * as MATHEMATICS from './core/mathematics.js';
 export {Midi} from './core/midi.js';
+export {NeuralNetwork} from './core/neural-network.js';
 export {Pathfinder} from './core/pathfinder.js';
 export {Quaternion} from './core/quaternion.js';
 export {Queue} from './core/queue.js';
