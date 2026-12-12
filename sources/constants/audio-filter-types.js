@@ -83,5 +83,5 @@ export {
     LOW_PASS,
     LOW_SHELF,
     NOTCH,
-    PEAKING,
+    PEAKING
 };
