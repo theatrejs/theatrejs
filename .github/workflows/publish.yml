@@ -22,4 +22,4 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
 
       - name: Publish release
-        run: npm publish --access public
+        run: npm publish --access public --ignore-scripts
