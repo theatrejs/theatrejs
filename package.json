@@ -76,5 +76,5 @@
         "test:behavior:update": "npm run test:behavior:clean:screenshots && npm run test:behavior -- --update-snapshots"
     },
     "type": "module",
-    "version": "1.38.0"
+    "version": "1.39.0"
 }
