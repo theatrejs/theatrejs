@@ -62,7 +62,7 @@
         "github-pages:generate": "jsdoc ./tools/jsdoc/HOME.md ./sources/ --recurse --destination ./docs/ --template ./node_modules/docdash --configure ./tools/jsdoc/jsdoc.config.json",
         "lint": "npm run lint:all",
         "lint:all": "eslint ./sources/ ./tests/ ./tools/playwright/sandboxes/sources/ --config ./tools/eslint/eslint.config.js",
-        "lint:staged": "lint-staged --config ./tools/lint-staged/lint-staged.config.cjs --no-stash --quiet",
+        "lint:staged": "lint-staged --config ./tools/lint-staged/lint-staged.config.cjs --hide-all --quiet",
         "postversion": "node ./tools/custom/postversion.cjs",
         "prepare": "npm run prepare:githook && npm run prepare:playwright",
         "prepare:githook": "git config core.hooksPath .githooks",
