@@ -21,23 +21,15 @@ const $LEARNING = 1 / 10;
  *
  * @example
  *
- * // minimal with batching
+ * // minimal
  * const network = new NeuralNetwork({
  *
  *     $network: [2, 10, 1]
  * });
  *
- * for (let $iteration = 0; $iteration < 100000; $iteration += 1) {
- *
- *     network.train([[0, 0], [0, 1], [1, 0], [1, 1]], [[1], [0], [0], [1]]);
- * }
- *
- * const one = network.predict([[1, 1]]);
- * const ones = network.predict([[0, 0], [1, 1]]);
- *
  * @example
  *
- * // full without batching
+ * // full
  * const network = new NeuralNetwork({
  *
  *     $activation: NEURAL_NETWORK_ACTIVATION_TYPES.SIGMOID,
@@ -47,6 +39,9 @@ const $LEARNING = 1 / 10;
  *     $weights: () => (Math.random() * 2 - 1)
  * });
  *
+ * @example
+ *
+ * // without batching
  * for (let $iteration = 0; $iteration < 100000; $iteration += 1) {
  *
  *     network.train([[0, 0]], [[1]]);
@@ -55,7 +50,35 @@ const $LEARNING = 1 / 10;
  *     network.train([[1, 1]], [[1]]);
  * }
  *
- * const one = network.predict([[1, 1]]);
+ * const ones = network.predict([[0, 0], [1, 1]]);
+ *
+ * @example
+ *
+ * // with batching
+ * for (let $iteration = 0; $iteration < 100000; $iteration += 1) {
+ *
+ *     network.train([[0, 0], [0, 1], [1, 0], [1, 1]], [[1], [0], [0], [1]]);
+ * }
+ *
+ * const ones = network.predict([[0, 0], [1, 1]]);
+ *
+ * @example
+ *
+ * // with loss checking
+ * let iterations = 0;
+ *
+ * while (network.loss([[0, 0], [0, 1], [1, 0], [1, 1]], [[1], [0], [0], [1]]) > 1 / 1000) {
+ *
+ *     network.train([[0, 0], [0, 1], [1, 0], [1, 1]], [[1], [0], [0], [1]]);
+ *
+ *     iterations += 1;
+ *
+ *     if (iterations >= 100000) {
+ *
+ *         break;
+ *     }
+ * }
+ *
  * const ones = network.predict([[0, 0], [1, 1]]);
  */
 class NeuralNetwork {
@@ -566,6 +589,36 @@ class NeuralNetwork {
         }
 
         return matrix;
+    }
+
+    /**
+     * Gets the loss of the network from the given inputs ("Mean Squared Error").
+     * @param {TypeLayerBatch} $inputs The batch for each input layer to use.
+     * @param {TypeLayerBatch} $targets The target batch for each output layer.
+     * @returns {number}
+     * @public
+     */
+    loss($inputs, $targets) {
+
+        const outputs = this.predict($inputs);
+        const [first] = outputs;
+
+        const rows = outputs.length;
+        const columns = first.length;
+
+        let total = 0;
+
+        for (let $row = 0; $row < rows; $row += 1) {
+
+            for (let $column = 0; $column < columns; $column += 1) {
+
+                const error = outputs[$row][$column] - $targets[$row][$column];
+
+                total += error ** 2;
+            }
+        }
+
+        return total / (rows * columns);
     }
 
     /**
