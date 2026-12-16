@@ -592,6 +592,22 @@ class NeuralNetwork {
     }
 
     /**
+     * Compresses the biases and the weights of the network to the given amount of decimals.
+     * @param {number} [$decimals] The amount of decimals.
+     * @public
+     */
+    compress($decimals = 6) {
+
+        /**
+         * @type {TypeHandlerMap}
+         */
+        const compressor = ({$value}) => (parseFloat($value.toFixed($decimals)));
+
+        this.$biases = this.$biases.map(($matrix) => (this.$map($matrix, compressor)));
+        this.$weights = this.$weights.map(($matrix) => (this.$map($matrix, compressor)));
+    }
+
+    /**
      * Gets the loss of the network from the given inputs ("Mean Squared Error").
      * @param {TypeLayerBatch} $inputs The batch for each input layer to use.
      * @param {TypeLayerBatch} $targets The target batch for each output layer.
