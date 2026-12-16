@@ -287,7 +287,7 @@ class NeuralNetwork {
      * @param {Array<number>} $parameters.$network The network representation (each number represents a distinct layer with its amount of neurons) (must have a minimum of three values).
      * @param {TypeHandlerFill} [$parameters.$weights] The fill handler of the initial weights to use.
      */
-    constructor({$activation = NEURAL_NETWORK_ACTIVATION_TYPES.SIGMOID, $biases = () => $BIAS, $learning = $LEARNING, $network, $weights = () => (Math.random() * 2 - 1)}) {
+    constructor({$activation = NEURAL_NETWORK_ACTIVATION_TYPES.SIGMOID, $biases = () => ($BIAS), $learning = $LEARNING, $network, $weights = () => (Math.random() * 2 - 1)}) {
 
         this.$activation = $activation;
         this.$learning = $learning;
@@ -330,10 +330,10 @@ class NeuralNetwork {
         return new NeuralNetwork({
 
             $activation: $activation,
-            $biases: ($index, $row, $column) => $biases[$index][$row][$column],
+            $biases: ($index, $row, $column) => ($biases[$index][$row][$column]),
             $learning: $learning,
             $network: $network,
-            $weights: ($index, $row, $column) => $weights[$index][$row][$column]
+            $weights: ($index, $row, $column) => ($weights[$index][$row][$column])
         });
     }
 
@@ -415,7 +415,7 @@ class NeuralNetwork {
         const entries = inputs.length;
 
         let error = this.$subtract($output, $target);
-        let delta = this.$hadamard(error, this.$map(this.$layers[this.$weights.length], ({$value}) => this.$derivate($value)));
+        let delta = this.$hadamard(error, this.$map(this.$layers[this.$weights.length], ({$value}) => (this.$derivate($value))));
         let gradient = this.$multiply(this.$transpose(this.$actives[this.$weights.length - 2]), delta);
 
         biases.unshift(this.$subtract(this.$biases[this.$biases.length - 1], this.$scale(this.$squash(delta), this.$learning / entries)));
@@ -424,7 +424,7 @@ class NeuralNetwork {
         for (let $iterator = this.$weights.length; $iterator > 2; $iterator -= 1) {
 
             error = this.$multiply(delta, this.$transpose(this.$weights[$iterator - 1]));
-            delta = this.$hadamard(error, this.$map(this.$layers[$iterator - 1], ({$value}) => this.$derivate($value)));
+            delta = this.$hadamard(error, this.$map(this.$layers[$iterator - 1], ({$value}) => (this.$derivate($value))));
             gradient = this.$multiply(this.$transpose(this.$actives[$iterator - 3]), delta);
 
             biases.unshift(this.$subtract(this.$biases[$iterator - 2], this.$scale(this.$squash(delta), this.$learning / entries)));
@@ -432,7 +432,7 @@ class NeuralNetwork {
         }
 
         error = this.$multiply(delta, this.$transpose(this.$weights[1]));
-        delta = this.$hadamard(error, this.$map(this.$layers[1], ({$value}) => this.$derivate($value)));
+        delta = this.$hadamard(error, this.$map(this.$layers[1], ({$value}) => (this.$derivate($value))));
         gradient = this.$multiply(this.$transpose(inputs), delta);
 
         biases.unshift(this.$subtract(this.$biases[0], this.$scale(this.$squash(delta), this.$learning / entries)));
@@ -649,7 +649,7 @@ class NeuralNetwork {
             const weighted = this.$multiply(values, this.$weights[$iterator]);
             const biased = this.$map(weighted, ({$column, $value}) => ($value + this.$biases[$iterator][0][$column]));
 
-            values = this.$map(biased, ({$value}) => this.$activate($value));
+            values = this.$map(biased, ({$value}) => (this.$activate($value)));
 
             this.$layers.push(biased);
             this.$actives.push(values);
