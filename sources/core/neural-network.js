@@ -594,6 +594,7 @@ class NeuralNetwork {
     /**
      * Compresses the biases and the weights of the network to the given amount of decimals.
      * @param {number} [$decimals] The amount of decimals.
+     * @returns {this}
      * @public
      */
     compress($decimals = 6) {
@@ -605,6 +606,8 @@ class NeuralNetwork {
 
         this.$biases = this.$biases.map(($matrix) => (this.$map($matrix, compressor)));
         this.$weights = this.$weights.map(($matrix) => (this.$map($matrix, compressor)));
+
+        return this;
     }
 
     /**
@@ -640,11 +643,14 @@ class NeuralNetwork {
     /**
      * Mutates the weights of the network.
      * @param {TypeHandlerMap} $handler The mutation handler to use.
+     * @returns {this}
      * @public
      */
     mutate($handler) {
 
         this.$weights = this.$weights.map(($matrix) => (this.$map($matrix, $handler)));
+
+        return this;
     }
 
     /**
@@ -678,6 +684,7 @@ class NeuralNetwork {
      * Trains the network (with a forward pass then a backpropagation by batch gradient descent).
      * @param {TypeLayerBatch} $inputs The batch for each input layer to use.
      * @param {TypeLayerBatch} $target The target batch for each output layer.
+     * @returns {this}
      * @public
      */
     train($inputs, $target) {
@@ -685,6 +692,8 @@ class NeuralNetwork {
         const output = this.predict($inputs);
 
         this.$learn(output, $target);
+
+        return this;
     }
 }
 
